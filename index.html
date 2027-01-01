@@ -74,13 +74,14 @@ li .swap{flex:none;border-color:var(--line);font-size:14px;padding:4px 12px}
 </section>
 <main>
  <section id="set"><h2>今日の設定</h2>
+  <fieldset><legend>狙い</legend><div class="seg" data-k="core" data-o="0:全身も混ぜる,1:おなか集中"></div></fieldset>
   <fieldset><legend>合計時間</legend><div class="seg" data-k="total" data-o="10:10分,15:15分,20:20分"></div></fieldset>
   <fieldset><legend>種目が変わる間隔</legend><div class="seg" data-k="each" data-o="1:1分,2:2分,3:3分"></div></fieldset>
   <fieldset><legend>きつさ</legend><div class="seg" data-k="work" data-o="30:やさしめ,40:ふつう,45:きつめ"></div></fieldset>
   <p id="pace" class="sub"></p></section>
  <section id="menu"><div class="hrow"><h2>メニュー</h2><button id="shuf">おまかせで組む</button></div><p class="sub">名前を押すと、上の見本で動きを確認できます。</p><ol id="list"></ol></section>
  <section id="log"><h2>今週の記録</h2><div id="week"></div><p id="sum"></p><p id="where" class="sub"></p><button id="undo" hidden>最後の記録を取り消す</button></section>
- <section id="note"><h2>おなかを引き締めるには</h2><p>腹筋だけでおなかの脂肪を狙って落とすのは難しいので、脚やお尻など大きな筋肉を使う種目も混ぜています。食事の見直しと合わせて、週3回くらいから続けてみてください。</p><p class="sub" style="margin-top:10px">痛みやめまいが出たらすぐ中止を。腰痛、心臓の病気、高血圧などがある方は、先に医師へ相談してください。</p></section>
+ <section id="note"><h2>おなかを引き締めるには</h2><p>腹筋だけでおなかの脂肪を狙って落とすのは難しいので、「全身も混ぜる」では脚やお尻など大きな筋肉を使う種目も入れています。「おなか集中」は腹筋と脇腹だけを鍛えたい日にどうぞ。食事の見直しと合わせて、週3回くらいから続けてみてください。</p><p class="sub" style="margin-top:10px">痛みやめまいが出たらすぐ中止を。腰痛、心臓の病気、高血圧などがある方は、先に医師へ相談してください。</p></section>
 </main>
 <script>
 {
@@ -94,6 +95,7 @@ const L={p:[0,13],t:180,h1:[2,8],h2:[2,8],f1:[62,8],f2:[58,8],ft:0};
 const U={...line(-92,16,20.6),h1:[60,5],h2:[56,5],f1:[-92,16],f2:[-96,16],ft:-65};
 const D={...L,h1:['a',90,66],h2:['a',90,66],f1:[50,62],f2:[50,62],ft:60};
 const Q={p:[-30,58],t:14,h1:[31,5],h2:[28,5],f1:[-80,8],f2:[-83,8],ft:180};
+const V={front:1,h1:['a',90,67],h2:[0,0],f1:[-101,13],f2:[-101,9],ft:-60};
 const E={
 march:{n:'足ぶみ',w:'全身を温める',c:'腕を大きく振って、息は止めずに。',e:'',f:[[{...S,f1:[28,58],h1:[-22,122],h2:[34,140]},'右',.45,.12],[{...S,f2:[28,58],h2:[-22,122],h1:[34,140]},'左',.45,.12]]},
 squat:{n:'スクワット',w:'太もも・お尻',c:'椅子に座るようにお尻を後ろへ。かかとは浮かせない。',e:'浅めに下げる',f:[[S,'立つ・吐く',1.1,.3],[{...S,p:[-32,60],t:58,h1:[64,114],h2:[60,112]},'下げる・吸う',1.6,.4]]},
@@ -107,10 +109,13 @@ raise:{n:'レッグレイズ',w:'おなかの下側',c:'腰と床のすき間を
 bridge:{n:'ヒップリフト',w:'お尻・腰まわり',c:'お尻を締めて、肩からひざまで一直線に。',e:'低めに上げる',f:[[L,'下ろす・吸う',1.4,.2],[{...L,p:[-62+62*Math.cos(33*R),13+62*Math.sin(33*R)],t:213,n:-33},'上げる・吐く',1.1,.7]]},
 knee:{n:'もも上げ',w:'おなか・脂肪燃焼',c:'背すじを伸ばし、ももを腰の高さまで。静かに着地。',e:'その場で足ぶみ',f:[[{...S,f1:[44,58],h1:[-22,122],h2:[34,146]},'右',.3,.05],[{...S,f2:[44,58],h2:[-22,122],h1:[34,146]},'左',.3,.05]]},
 bird:{n:'バードドッグ',w:'おなかの奥・背中',c:'反対の手と足をまっすぐ伸ばし、腰を水平に保つ。',e:'足だけ伸ばす',f:[[Q,'戻す・吸う',1.2,.2],[{...Q,h2:[96,86],f1:[-128,64]},'伸ばす・吐く',1.3,.8],[Q,'戻す・吸う',1.2,.2],[{...Q,h1:[96,86],f2:[-128,64]},'伸ばす・吐く',1.3,.8]]},
+bike:{n:'バイシクルクランチ',w:'脇腹・おなか',c:'上体をひねり、ひじと反対のひざを近づける。首は引っぱらない。',e:'足を高めに伸ばす',f:[[{...L,t:148,n:-18,h1:[-80,50],h2:[-66,66],f1:[38,50],f2:[93,32],ft:20},'左ひじと右ひざ・吐く',1.1,.35],[{...L,t:148,n:-18,h1:[-66,66],h2:[-80,50],f2:[38,50],f1:[93,32],ft:20},'右ひじと左ひざ・吐く',1.1,.35]]},
+side:{n:'サイドプランク',w:'脇腹',both:1,c:'ひじは肩の真下。頭から足まで一直線に。半分の時間で左右を入れ替える。',e:'下のひざをつく',f:[[{...V,p:[-4,21],t:20},'腰を下げる・吸う',1.5,.1],[{...V,p:[-2.8,31.6],t:10.7},'腰を上げる・吐く',1.2,1.6]]},
 cobra:{n:'おなかのストレッチ',w:'おなかを伸ばす',c:'腰に痛みがない高さまで。肩の力を抜いて深呼吸。',e:'',f:[[{p:[0,13],t:44,h1:[52,5],h2:[48,5],f1:[-98,8],f2:[-102,8],ft:180},'吸う',3,.3],[{p:[0,13],t:52,h1:[52,5],h2:[48,5],f1:[-98,8],f2:[-102,8],ft:180},'吐く',3,.3]]},
 child:{n:'背中のストレッチ',w:'背中と腰をゆるめる',c:'お尻をかかとに近づけ、腕を前へ。ゆっくり呼吸。',e:'',f:[[{p:[-42,33],t:-6,h1:[84,5],h2:[80,5],f1:[-52,8],f2:[-55,8],ft:180},'吸う',3,.3],[{p:[-44,31],t:-9,h1:[84,5],h2:[80,5],f1:[-52,8],f2:[-55,8],ft:180},'吐く',3,.3]]}
 };
-const MAIN=['squat','plank','climb','crunch','lunge','dead','push','raise','bridge','knee','bird'];
+const MAIN=['squat','plank','climb','crunch','lunge','dead','push','raise','bridge','knee','bird','side','bike'];
+const CORE=['plank','bike','side','dead','climb','raise','knee','crunch','bird'];
 
 /* ---------- 見本の人 ---------- */
 const mix=(a,b,k)=>a+(b-a)*k;
@@ -119,23 +124,23 @@ function ik(a,b,l,s){let x=b[0]-a[0],y=b[1]-a[1],d=Math.hypot(x,y)||1;const m=Ma
  const h=Math.sqrt(l*l-m*m/4)*s;return[a,[a[0]+x*m/2-y*h,a[1]+y*m/2+x*h],[a[0]+x*m,a[1]+y*m]]}
 function solve(o){const sh=[o.p[0]+62*Math.cos(o.t*R),o.p[1]+62*Math.sin(o.t*R)];
  return{sh,h1:tip(sh,o.h1),h2:tip(sh,o.h2),f1:tip(o.p,o.f1),f2:tip(o.p,o.f2)}}
-function blend(a,b,k){const A=solve(a),B=solve(b),o={p:[mix(a.p[0],b.p[0],k),mix(a.p[1],b.p[1],k)],t:mix(a.t,b.t,k),n:mix(a.n||0,b.n||0,k),ft:mix(a.ft,b.ft,k)};
+function blend(a,b,k){const A=solve(a),B=solve(b),o={p:[mix(a.p[0],b.p[0],k),mix(a.p[1],b.p[1],k)],t:mix(a.t,b.t,k),n:mix(a.n||0,b.n||0,k),front:b.front,ft:mix(a.ft,b.ft,k)};
  for(const j of['h1','h2','f1','f2'])o[j]=a[j][0]==='a'&&b[j][0]==='a'?['a',mix(a[j][1],b[j][1],k),mix(a[j][2],b[j][2],k)]:[mix(A[j][0],B[j][0],k),mix(A[j][1],B[j][1],k)];
  return o}
 const P=q=>q.map(v=>v[0].toFixed(1)+','+(-v[1]).toFixed(1)).join(' ');
 const pl=(q,w,c)=>`<polyline points="${P(q)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const INK='#1b1210',SK='#fff4ea',SK2='#e8b796',BL='#1d3fd1';
 const SCENE=`<rect x="-3000" y="-14" width="6000" height="400" style="fill:var(--floor)"/><path d="M-132-12H142L150 11H-146Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-146 11H150V16H-146Z" fill="#d9c9bf" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
-function draw(o){const s=solve(o),{sh}=s,far=[],near=[];
+function draw(o,flip){const s=solve(o),{sh}=s;
  const leg=(f,c)=>{const q=ik(o.p,f,50,1),k=q[2],a=o.ft*R,toe=[k[0]+15*Math.cos(a),k[1]+15*Math.sin(a)],m=[mix(q[0][0],q[1][0],.62),mix(q[0][1],q[1][1],.62)];
   return pl(q,19,INK)+pl([k,toe],15,INK)+pl(q,14,c)+pl([k,toe],10,'#fff')+pl([q[0],m],19,INK)};
  const arm=(h,c)=>{const q=ik(sh,h,34,-1);return pl(q,16,INK)+pl(q,11,c)};
  const a=o.t+(o.n||0),hd=[sh[0]+27*Math.cos(a*R),sh[1]+27*Math.sin(a*R)],nk=[mix(sh[0],hd[0],.5),mix(sh[1],hd[1],.5)];
  const lo=Math.min(o.p[0],sh[0],s.f1[0],s.f2[0],s.h1[0],s.h2[0]),hi=Math.max(o.p[0],sh[0],s.f1[0],s.f2[0],s.h1[0],s.h2[0]);
- $('fig').innerHTML=SCENE+`<ellipse cx="${(lo+hi)/2}" cy="1" rx="${Math.min((hi-lo)/2+16,138)}" ry="6" fill="#d9c9bf"/>`+arm(s.h2,SK2)+leg(s.f2,SK2)
+ $('fig').innerHTML=SCENE+`<g ${flip?'transform="scale(-1 1)"':''}><ellipse cx="${(lo+hi)/2}" cy="1" rx="${Math.min((hi-lo)/2+16,138)}" ry="6" fill="#d9c9bf"/>`+(o.front?[16,11].map((w,i)=>pl([sh,[sh[0],9],[sh[0]+9,4]],w,i?SK2:INK)).join(''):arm(s.h2,SK2))+leg(s.f2,SK2)
  +pl([sh,nk],15,INK)+pl([sh,nk],10,SK)+pl([o.p,sh],31,INK)+pl([o.p,sh],26,BL)+pl([o.p,[mix(o.p[0],sh[0],.1),mix(o.p[1],sh[1],.1)]],27,INK)
- +`<g transform="translate(${hd[0]} ${-hd[1]}) rotate(${90-a})"><circle r="15.5" fill="${SK}" stroke="${INK}" stroke-width="2.6"/><path d="M12-10C6-20-14-18-15.500-2C-16 5-12 8-9 9C-8 4-7 1-6-3C0-3 7-5 12-10Z" fill="${INK}"/><circle cx="8" cy="0" r="1.8" fill="${INK}"/><path d="M6 8Q9 9 12 7" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/></g>`
- +leg(s.f1,SK)+arm(s.h1,SK)}
+ +`<g transform="translate(${hd[0]} ${-hd[1]}) rotate(${90-a})"><circle r="15.5" fill="${SK}" stroke="${INK}" stroke-width="2.6"/>${o.front?`<path d="M-15-3C-15-20 15-20 15-3C8-9-6-10-15-3Z" fill="${INK}"/><circle cx="-5" cy="1" r="1.8" fill="${INK}"/><circle cx="5" cy="1" r="1.8" fill="${INK}"/><path d="M-4 7Q0 10 4 7" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`:`<path d="M12-10C6-20-14-18-15.500-2C-16 5-12 8-9 9C-8 4-7 1-6-3C0-3 7-5 12-10Z" fill="${INK}"/><circle cx="8" cy="0" r="1.8" fill="${INK}"/><path d="M6 8Q9 9 12 7" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`}</g>`
+ +leg(s.f1,SK)+arm(s.h1,SK)+'</g>'}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function at(ex,t){const f=ex.f,T=f.reduce((a,x)=>a+x[2]+x[3],0);t%=T;
  for(let i=0;i<f.length;i++){const[,l,m,h]=f[i];if(t<m+h){let k=Math.min(1,t/m);k=calm.matches?1:k*k*(3-2*k);return{o:blend(f[(i+f.length-1)%f.length][0],f[i][0],k),l}}t-=m+h}
@@ -143,14 +148,16 @@ function at(ex,t){const f=ex.f,T=f.reduce((a,x)=>a+x[2]+x[3],0);t%=T;
 
 /* ---------- 設定とメニュー ---------- */
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('haratore.'+k));localStorage.setItem('haratore.'+k,JSON.stringify(v))}catch{return null}};
-const cfg={total:15,each:2,work:40,sound:true,order:MAIN,...store('cfg')};
-cfg.order=[...new Set([...cfg.order.filter(x=>MAIN.includes(x)),...MAIN])];
+const cfg={total:15,each:2,work:40,sound:true,core:0,order:MAIN,orderCore:CORE,...store('cfg')};
+const fill=(o,all)=>[...new Set([...o.filter(x=>all.includes(x)),...all])];
+cfg.order=fill(cfg.order,MAIN);cfg.orderCore=fill(cfg.orderCore,CORE);
+const pool=()=>cfg.core?cfg.orderCore:cfg.order;
 const save=()=>store('cfg',cfg);
 const count=()=>Math.floor((cfg.total-2)/cfg.each);
-let plan=[],items=[],view=cfg.order[0];
+let plan=[],items=[],view=pool()[0];
 function build(){const n=count(),left=cfg.total-n*cfg.each,warm=left>3?2:1;let m=0;
  const add=(ex,min,kind,slot)=>{items.push({ex,min,at:m,kind,slot});m+=min};
- items=[];add('march',warm,'warm');for(let i=0;i<n;i++)add(cfg.order[i%MAIN.length],cfg.each,'main',i%MAIN.length);
+ items=[];add('march',warm,'warm');for(let i=0;i<n;i++)add(pool()[i%pool().length],cfg.each,'main',i%pool().length);
  const c=(left-warm)/2;add('cobra',c,'cool');add('child',c,'cool');
  plan=[{k:'ready',b:0,s:5}];
  items.forEach((x,b)=>{if(x.kind!=='main')plan.push({k:x.kind,b,s:x.min*60});
@@ -161,13 +168,13 @@ function setup(){build();
  $('list').innerHTML=items.map((x,i)=>`<li><span>${mmss(x.at*60)}〜</span><button class="see" data-i="${i}" aria-pressed="${x.ex===view}">${E[x.ex].n}<small>${E[x.ex].w}</small></button>${x.kind==='main'&&x.slot===i-1?`<button class="swap" data-s="${x.slot}" aria-label="${E[x.ex].n}を別の種目に変える">変える</button>`:''}</li>`).join('');
  if(!run)idle()}
 document.querySelectorAll('.seg').forEach(g=>{const k=g.dataset.k;g.innerHTML=g.dataset.o.split(',').map(o=>{const[v,t]=o.split(':');return`<label><input type="radio" name="${k}" id="${k}${v}" value="${v}" ${+v===cfg[k]?'checked':''}><span>${t}</span></label>`}).join('');
- g.onchange=e=>{cfg[k]=+e.target.value;save();setup()}});
+ g.onchange=e=>{cfg[k]=+e.target.value;if(k==='core'){view=pool()[0];clock=0}save();setup()}});
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.s){const i=+b.dataset.s,n=Math.min(count(),MAIN.length),o=cfg.order;
+ if(b.dataset.s){const i=+b.dataset.s,n=Math.min(count(),pool().length),o=pool();
   if(n<o.length){const[x]=o.splice(n,1);o.push(o[i]);o[i]=x}else{const j=(i+1)%n;[o[i],o[j]]=[o[j],o[i]]}
   view=o[i];save();setup();$('list').querySelector(`[data-s="${i}"]`)?.focus()}
  else{view=items[b.dataset.i].ex;clock=0;setup();$('list').querySelector(`[data-i="${b.dataset.i}"]`)?.focus({preventScroll:true});$('stage').scrollIntoView({behavior:calm.matches?'auto':'smooth'})}};
-$('shuf').onclick=()=>{const o=cfg.order;for(let i=o.length-1;i;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}view=o[0];save();setup()};
+$('shuf').onclick=()=>{const o=pool();for(let i=o.length-1;i;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}view=o[0];save();setup()};
 
 /* ---------- 音 ---------- */
 let ac;const beep=(f,d=.12)=>{if(!cfg.sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)};
@@ -214,11 +221,11 @@ addEventListener('keydown',e=>{if(!run||e.target.closest?.('button')&&e.key===' 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run?.on)toggle(false)});
 function tick(now){const dt=Math.min(.5,(now-last)/1000||0);last=now;
  if(!run||run.on)clock+=dt;
- if(run?.on){const s=plan[run.i],b=Math.ceil(run.left);run.left-=dt;if(s.k!=='ready')run.did+=dt;const a=Math.ceil(run.left);
+ if(run?.on){const s=plan[run.i],b=Math.ceil(run.left);run.left-=dt;if(s.k==='work'&&showEx().both&&run.left<=s.s/2&&run.left+dt>s.s/2){beep(880,.35);say('反対側')}if(s.k!=='ready')run.did+=dt;const a=Math.ceil(run.left);
   if(a<b&&a>0&&a<=3)beep(520);
   if(a<b&&a===10&&s.s>=30)say('あと10秒');
   if(run.left<=0)jump(run.i+1)}
- const x=run?showEx():E[view],q=at(x,clock);draw(q.o);put('move',q.l);
+ const x=run?showEx():E[view],q=at(x,clock),s=run&&plan[run.i],flip=!!x.both&&(run?s.k==='work'&&run.left<=s.s/2:clock%17.6>=8.8);draw(q.o,flip);put('move',x.both?(flip?'右':'左')+'ひじで支える・'+q.l.split('・')[0]:q.l);
  if(run){put('time',mmss(run.left));bar()}
  requestAnimationFrame(tick)}
 
