@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>まねして腹トレ</title>
-<meta name="claude:search" content="自重トレーニングのガイドタイマー。アニメーションの人物が見本の動きを続け、1〜3分ごとに種目が切り替わるので、画面をまねして体を動かす。合計時間、1種目の長さ、きつさを選べ、音声案内と実施記録つき。オレンジの壁に白い人物の絵。腹筋、プランク、スクワット、HIIT、インターバルタイマー、ワークアウトアプリ。">
+<meta name="claude:search" content="自重トレーニングのガイドタイマー。立体の人物が見本の動きを続け、1〜3分ごとに種目が切り替わるので、画面をまねして体を動かす。合計時間、1種目の長さ、きつさを選べ、音声案内と実施記録つき。オレンジの背景に青いTシャツの3D人物。横・斜め・前から見られる。腹筋、プランク、スクワット、HIIT、インターバルタイマー、ワークアウトアプリ。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" crossorigin>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1a110d);--ink:light-dark(#1b1210,#fff1e8);--sub:light-dark(#6b5750,#c9aea2);--line:light-dark(#e6d9d3,#443027);--wall:light-dark(#ff6b2c,#b8410f);--floor:light-dark(#c43d08,#8f2f08);--on:light-dark(#1b1210,#fff6f0);--blue:light-dark(#1d3fd1,#9db0ff);--onblue:light-dark(#fff,#111a4a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -30,7 +31,12 @@ h1{font-size:22px}
 #name{font-size:clamp(25px,7.2vw,46px);margin-top:4px;text-wrap:balance}
 #phase{font-weight:900}
 #time{font-size:clamp(46px,14vw,92px);line-height:1;font-variant-numeric:tabular-nums;text-align:right;flex:none}
-#fig{flex:1;min-height:0;width:100%;overflow:visible;display:block}
+#box{flex:1;min-height:0;position:relative}#view{position:absolute;inset:0;touch-action:pan-y}
+#fig,#gl{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.d3 #stage{background-image:none}.d3 #view{cursor:grab}
+#wait{position:absolute;inset:45% 16px auto;text-align:center;font-weight:700}
+#cam{position:absolute;right:16px;top:4px;display:grid;gap:6px;max-width:none}
+#cam button{min-width:60px;padding:4px 8px;font-size:15px;background:var(--wall)}#cam [aria-pressed=true]{background:var(--on);color:var(--wall);border-color:var(--on)}
 #move{position:relative;text-align:center;font-size:24px;font-weight:900;min-height:1.5em;margin-top:6px}
 .low{background:var(--floor);position:relative;padding:4px 16px 16px;color:#fff}
 .low>*{max-width:640px;margin-inline:auto}
@@ -38,7 +44,7 @@ h1{font-size:22px}
 .ctl{display:flex;gap:10px;margin-top:10px}.ctl button{flex:1;min-height:56px;font-size:17px;padding:6px 8px}
 .ctl .go{flex:2;background:#fff;color:#1b1210;border-color:#fff;font-size:19px}
 @media(max-height:560px){.run #tips{display:none}}
-@media(max-height:500px){.run .head{position:absolute;top:84px;left:0;width:36%;margin:0;flex-direction:column}.run #time{font-size:56px}.run #move{position:absolute;top:88px;right:16px;margin:0}.run .low{padding-bottom:10px}.run .ctl{margin-top:4px}.run .ctl button{min-height:46px}}
+@media(max-height:500px){.run .head{position:absolute;top:84px;left:0;width:36%;margin:0;flex-direction:column}.run #time{font-size:56px}.run #move{position:absolute;top:88px;right:92px;margin:0;font-size:20px;z-index:1}.run .low{padding-bottom:10px}.run .ctl{margin-top:4px}.run .ctl button{min-height:46px}}
 /* 設定・メニュー */
 main{max-width:1100px;margin:auto;padding:36px 16px 56px;display:grid;gap:40px}
 @media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:56px}#menu{grid-column:2;grid-row:1/4}}
@@ -68,7 +74,8 @@ li .swap{flex:none;border-color:var(--line);font-size:14px;padding:4px 12px}
  <div id="bar" aria-hidden="true"></div>
  <div class="head"><div><p id="phase"></p><p id="name"></p></div><p id="time" class="num" role="timer"></p></div>
  <p id="move" aria-hidden="true"></p>
- <svg id="fig" viewBox="-150 -218 300 236" preserveAspectRatio="xMidYMax meet" role="img" aria-label="動きの見本"></svg>
+ <div id="box"><div id="view" role="img" aria-label="動きの見本"><canvas id="gl" hidden></canvas><svg id="fig" hidden viewBox="-150 -218 300 236" preserveAspectRatio="xMidYMax meet"></svg><p id="wait">3Dの見本を準備中</p></div>
+ <div id="cam" role="group" aria-label="見る角度" hidden><button data-y="0">横</button><button data-y="32">斜め</button><button data-y="82">前</button></div></div>
  <div class="low"><p id="tips"></p>
  <div class="ctl"><button id="prev" hidden>前へ</button><button id="go" class="go">はじめる</button><button id="next" hidden>次へ</button></div></div>
 </section>
@@ -83,6 +90,7 @@ li .swap{flex:none;border-color:var(--line);font-size:14px;padding:4px 12px}
  <section id="log"><h2>今週の記録</h2><div id="week"></div><p id="sum"></p><p id="where" class="sub"></p><button id="undo" hidden>最後の記録を取り消す</button></section>
  <section id="note"><h2>おなかを引き締めるには</h2><p>腹筋だけでおなかの脂肪を狙って落とすのは難しいので、「全身も混ぜる」では脚やお尻など大きな筋肉を使う種目も入れています。「おなか集中」は腹筋と脇腹だけを鍛えたい日にどうぞ。食事の見直しと合わせて、週3回くらいから続けてみてください。</p><p class="sub" style="margin-top:10px">痛みやめまいが出たらすぐ中止を。腰痛、心臓の病気、高血圧などがある方は、先に医師へ相談してください。</p></section>
 </main>
+<script src="model.js"></script><script src="body3d.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),R=Math.PI/180;
@@ -143,8 +151,24 @@ function draw(o,flip){const s=solve(o),{sh}=s;
  +leg(s.f1,SK)+arm(s.h1,SK)+'</g>'}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function at(ex,t){const f=ex.f,T=f.reduce((a,x)=>a+x[2]+x[3],0);t%=T;
- for(let i=0;i<f.length;i++){const[,l,m,h]=f[i];if(t<m+h){let k=Math.min(1,t/m);k=calm.matches?1:k*k*(3-2*k);return{o:blend(f[(i+f.length-1)%f.length][0],f[i][0],k),l}}t-=m+h}
- return{o:f[0][0],l:f[0][1]}}
+ for(let i=0;i<f.length;i++){const[,l,m,h]=f[i];if(t<m+h){let k=Math.min(1,t/m);k=calm.matches?1:k*k*k*(k*(k*6-15)+10);return{o:()=>blend(f[(i+f.length-1)%f.length][0],f[i][0],k),l,i,k}}t-=m+h}
+ return{o:()=>f[0][0],l:f[0][1],i:0,k:1}}
+
+/* ---------- 3D表示 (使えない環境では上の2Dの絵) ---------- */
+let body=null,yaw=32,seen=true;const idOf=new Map(Object.entries(E).map(([k,x])=>[x,k]));
+const flat=()=>{if(!body){$('fig').hidden=false;$('wait').hidden=true}};
+function show(x,q,flip){if(!seen)return;
+ if(body){const id=idOf.get(x),y=yaw===32?POSE3[id].y??yaw:yaw;body.draw(id,q.i,q.k,{flip,yaw:y,snap:calm.matches})}
+ else if(!$('fig').hidden)draw(q.o(),flip)}
+const camUI=()=>document.querySelectorAll('#cam button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===yaw));
+$('cam').onclick=e=>{const b=e.target.closest('button');if(b){yaw=+b.dataset.y;camUI()}};
+{let x0=null,y0=0;const w=$('view');w.onpointerdown=e=>{if(body){x0=e.clientX;y0=yaw;w.setPointerCapture(e.pointerId)}};
+ w.onpointermove=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>4){yaw=Math.max(-100,Math.min(100,y0-(e.clientX-x0)*.45));camUI()}};w.onpointerup=w.onpointercancel=()=>x0=null}
+const seeStage=new IntersectionObserver(e=>seen=e.at(-1).isIntersecting);seeStage.observe($('stage'));
+const late=setTimeout(flat,8000);
+(async()=>{try{$('gl').hidden=false;const b=await Body3D($('gl'));b.draw('squat',0,1,{yaw,snap:true});body=b;$('fig').hidden=$('wait').hidden=true;$('cam').hidden=false;document.body.classList.add('d3');camUI();
+  $('gl').addEventListener('webglcontextlost',()=>{body=null;$('gl').hidden=$('cam').hidden=true;document.body.classList.remove('d3');flat()})}
+ catch(e){$('gl').hidden=true;flat()}finally{clearTimeout(late)}})();
 
 /* ---------- 設定とメニュー ---------- */
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('haratore.'+k));localStorage.setItem('haratore.'+k,JSON.stringify(v))}catch{return null}};
@@ -225,7 +249,7 @@ function tick(now){const dt=Math.min(.5,(now-last)/1000||0);last=now;
   if(a<b&&a>0&&a<=3)beep(520);
   if(a<b&&a===10&&s.s>=30)say('あと10秒');
   if(run.left<=0)jump(run.i+1)}
- const x=run?showEx():E[view],q=at(x,clock),s=run&&plan[run.i],flip=!!x.both&&(run?s.k==='work'&&run.left<=s.s/2:clock%17.6>=8.8);draw(q.o,flip);put('move',x.both?(flip?'右':'左')+'ひじで支える・'+q.l.split('・')[0]:q.l);
+ const x=run?showEx():E[view],q=at(x,clock),s=run&&plan[run.i],flip=!!x.both&&(run?s.k==='work'&&run.left<=s.s/2:clock%17.6>=8.8);show(x,q,flip);put('move',x.both?(flip?'右':'左')+'ひじで支える・'+q.l.split('・')[0]:q.l);
  if(run){put('time',mmss(run.left));bar()}
  requestAnimationFrame(tick)}
 
